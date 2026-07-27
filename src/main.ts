@@ -1,6 +1,27 @@
 import { createQuizSession, insertLead, startQuizFromHome } from "./lib/api";
 import { isSupabaseConfigured } from "./lib/supabase";
 
+function formatError(err: unknown): string {
+  if (err instanceof Error) return err.message || String(err);
+  if (typeof err === "string") return err;
+  if (err && typeof err === "object") {
+    const o = err as { message?: unknown; code?: unknown; details?: unknown; hint?: unknown };
+    const parts = [
+      o.message != null ? String(o.message) : "",
+      o.code != null ? `code=${String(o.code)}` : "",
+      o.details != null ? String(o.details) : "",
+      o.hint != null ? String(o.hint) : "",
+    ].filter(Boolean);
+    if (parts.length) return parts.join(" | ");
+    try {
+      return JSON.stringify(err);
+    } catch {
+      /* fall through */
+    }
+  }
+  return "Unknown error";
+}
+
 function showToast(message: string, kind: "ok" | "err" = "ok") {
   const el = document.createElement("div");
   el.textContent = message;
@@ -15,10 +36,12 @@ function showToast(message: string, kind: "ok" | "err" = "ok") {
     "border-radius:12px",
     "font:600 13px/1.4 Inter,system-ui,sans-serif",
     "box-shadow:0 10px 30px rgba(0,0,0,.4)",
-    kind === "ok" ? "background:#fdc700;color:#111" : "background:#3b1020;color:#fff;border:1px solid #c84c0d",
+    kind === "ok"
+      ? "background:#fdc700;color:#111"
+      : "background:#3b1020;color:#fff;border:1px solid #c84c0d",
   ].join(";");
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
+  setTimeout(() => el.remove(), 5200);
 }
 
 function mountLeadModal() {
@@ -55,7 +78,7 @@ function mountLeadModal() {
     #jr-lead-modal input{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid #43456e;background:#0a0b1a;color:#fff;font-size:15px}
     #jr-lead-modal #jr-submit{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#fb8b07,#f8c302);color:#0a0a06;font-weight:800;font-size:15px;cursor:pointer}
     #jr-lead-modal #jr-submit:disabled{opacity:.6;cursor:wait}
-    #jr-lead-modal .jr-msg{margin:12px 0 0;font-size:12px;line-height:1.4}
+    #jr-lead-modal .jr-msg{margin:12px 0 0;font-size:12px;line-height:1.4;word-break:break-word}
     #jr-lead-modal .jr-msg.ok{color:#fdc700}
     #jr-lead-modal .jr-msg.err{color:#ff8a8a}
   `;
@@ -79,19 +102,22 @@ function mountLeadModal() {
     submitBtn.textContent = "SAVING...";
     try {
       if (!isSupabaseConfigured()) {
-        throw new Error("Backend not configured. Add VITE_SUPABASE_* env vars on Vercel (or local .env), then redeploy.");
+        throw new Error(
+          "Backend not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel, then Redeploy.",
+        );
       }
       const result = await startQuizFromHome(emailInput.value);
       msg.hidden = false;
       msg.className = "jr-msg ok";
-      msg.textContent = `Saved! session=${result.sessionId.slice(0, 8)}… Check Supabase → Table Editor → leads / quiz_sessions.`;
+      msg.textContent = `Saved! session=${result.sessionId.slice(0, 8)}… Check Supabase Table Editor.`;
       showToast("Saved to Supabase. Check Table Editor.");
       setTimeout(close, 1600);
     } catch (err) {
+      const text = formatError(err);
       msg.hidden = false;
       msg.className = "jr-msg err";
-      msg.textContent = err instanceof Error ? err.message : String(err);
-      showToast(msg.textContent, "err");
+      msg.textContent = text;
+      showToast(text, "err");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "CONTINUE";
@@ -101,7 +127,10 @@ function mountLeadModal() {
   return {
     open() {
       if (!isSupabaseConfigured()) {
-        showToast("Supabase env missing. Set VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY on Vercel and redeploy.", "err");
+        showToast(
+          "Supabase env missing. Set VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY on Vercel and redeploy.",
+          "err",
+        );
       }
       const saved = localStorage.getItem("jr_lead_email");
       if (saved) emailInput.value = saved;
@@ -165,8 +194,9 @@ function mountDevPanel() {
       log.textContent = `OK leads <- ${email}`;
       showToast("leads insert OK");
     } catch (e) {
-      log.textContent = `FAIL\n${e instanceof Error ? e.message : String(e)}`;
-      showToast(log.textContent, "err");
+      const text = formatError(e);
+      log.textContent = `FAIL\n${text}`;
+      showToast(text, "err");
     }
   });
 
@@ -183,8 +213,9 @@ function mountDevPanel() {
       log.textContent = `OK session ${session.id}`;
       showToast("quiz insert OK");
     } catch (e) {
-      log.textContent = `FAIL\n${e instanceof Error ? e.message : String(e)}`;
-      showToast(log.textContent, "err");
+      const text = formatError(e);
+      log.textContent = `FAIL\n${text}`;
+      showToast(text, "err");
     }
   });
 }

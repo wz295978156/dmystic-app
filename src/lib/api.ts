@@ -19,13 +19,33 @@ function getAnonymousId(): string {
   return id;
 }
 
+function toError(err: unknown, fallback: string): Error {
+  if (err instanceof Error) return err;
+  if (typeof err === "string") return new Error(err);
+  if (err && typeof err === "object") {
+    const o = err as { message?: unknown; code?: unknown; details?: unknown; hint?: unknown };
+    const parts = [
+      o.message != null ? String(o.message) : "",
+      o.code != null ? `code=${String(o.code)}` : "",
+      o.details != null ? String(o.details) : "",
+      o.hint != null ? String(o.hint) : "",
+    ].filter(Boolean);
+    if (parts.length) return new Error(parts.join(" | "));
+  }
+  try {
+    return new Error(JSON.stringify(err));
+  } catch {
+    return new Error(fallback);
+  }
+}
+
 export async function insertLead(payload: LeadInsert) {
   const supabase = getSupabase();
   const { error } = await supabase.from("leads").insert({
     email: payload.email.trim().toLowerCase(),
     source: payload.source ?? "web",
   });
-  if (error) throw error;
+  if (error) throw toError(error, "Failed to insert lead");
   return { ok: true as const };
 }
 
@@ -47,7 +67,7 @@ export async function createQuizSession(input: {
     .select("id")
     .single();
 
-  if (sessionError) throw sessionError;
+  if (sessionError) throw toError(sessionError, "Failed to create quiz session");
 
   if (answers.length > 0) {
     const rows = answers.map((a) => ({
@@ -56,13 +76,12 @@ export async function createQuizSession(input: {
       answer: a.answer,
     }));
     const { error: answersError } = await supabase.from("quiz_answers").insert(rows);
-    if (answersError) throw answersError;
+    if (answersError) throw toError(answersError, "Failed to insert quiz answers");
   }
 
   return { id: session.id as string, anonymous_id: anonymousId };
 }
 
-/** Homepage CTA: save email lead + start a quiz session */
 export async function startQuizFromHome(email: string) {
   const trimmed = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
