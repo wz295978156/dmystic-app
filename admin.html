@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JoyRally Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/admin.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="view-login" class="panel login-panel">
+        <h1>JoyRally Admin</h1>
+        <p class="muted">Sign in with an admin account to view leads and quiz data.</p>
+        <form id="login-form">
+          <label>Email<input id="login-email" type="email" required autocomplete="username" /></label>
+          <label>Password<input id="login-password" type="password" required autocomplete="current-password" /></label>
+          <button type="submit">Sign in</button>
+        </form>
+        <p id="login-error" class="error" hidden></p>
+      </section>
+
+      <section id="view-app" class="app-shell" hidden>
+        <header class="topbar">
+          <div>
+            <strong>JoyRally Admin</strong>
+            <span id="admin-email" class="muted"></span>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" id="btn-refresh" class="ghost">Refresh</button>
+            <button type="button" id="btn-logout" class="ghost">Logout</button>
+          </div>
+        </header>
+
+        <div class="stats" id="stats">
+          <div class="stat"><span class="stat-n" id="stat-leads">0</span><span class="stat-l">Leads</span></div>
+          <div class="stat"><span class="stat-n" id="stat-sessions">0</span><span class="stat-l">Sessions</span></div>
+          <div class="stat"><span class="stat-n" id="stat-answers">0</span><span class="stat-l">Answers</span></div>
+        </div>
+
+        <nav class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="leads">Leads</button>
+          <button type="button" class="tab" data-tab="sessions">Quiz sessions</button>
+          <button type="button" class="tab" data-tab="answers">Quiz answers</button>
+        </nav>
+
+        <p id="app-error" class="error" hidden></p>
+
+        <div class="table-wrap" data-panel="leads">
+          <table>
+            <thead><tr><th>Email</th><th>Source</th><th>Created</th><th></th></tr></thead>
+            <tbody id="tbody-leads"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap" data-panel="sessions" hidden>
+          <table>
+            <thead><tr><th>ID</th><th>Anonymous</th><th>Result</th><th>Created</th><th></th></tr></thead>
+            <tbody id="tbody-sessions"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap" data-panel="answers" hidden>
+          <table>
+            <thead><tr><th>Session</th><th>Question</th><th>Answer</th><th>Created</th></tr></thead>
+            <tbody id="tbody-answers"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/admin.ts"></script>
+  </body>
+</html>

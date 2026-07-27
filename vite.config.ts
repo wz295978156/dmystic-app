@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: resolve(root, "index.html"),
         onboarding: resolve(root, "onboarding.html"),
+        admin: resolve(root, "admin.html"),
       },
     },
   },
