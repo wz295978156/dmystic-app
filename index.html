@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>JoyRally</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@500&family=Roboto+Condensed:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --yellow: #fdc700;
+        --shadow: #c84c0d;
+        --bg: #05051f;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; }
+      img { display: block; max-width: none; }
+      button { font: inherit; border: 0; cursor: pointer; background: none; color: inherit; }
+
+      body {
+        min-height: 100dvh;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #fff;
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      /* ========== 手机画板 375×812（Figma 6:9413）========== */
+      .stage-m {
+        --u: calc(100vw / 375);
+        width: 100vw;
+        height: calc(812 * var(--u));
+        position: relative;
+        overflow: hidden;
+        background: #000;
+      }
+
+      .stage-m .board {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: calc(375 * var(--u));
+        height: calc(812 * var(--u));
+      }
+
+      .stage-w { display: none; }
+
+      .abs { position: absolute; }
+
+      /* 背景 */
+      .m-bg {
+        left: calc(-1 * var(--u));
+        top: calc(-2 * var(--u));
+        width: calc(377 * var(--u));
+        height: calc(817 * var(--u));
+        filter: blur(calc(4 * var(--u)));
+      }
+      .m-bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .m-fade {
+        left: 0;
+        top: calc(324 * var(--u));
+        width: calc(375 * var(--u));
+        height: calc(488 * var(--u));
+        background: linear-gradient(180deg, #0a0b1a 0%, #070632 11%, #05051f 100%);
+      }
+
+      .m-mascot {
+        left: calc(159 * var(--u));
+        top: calc(11 * var(--u));
+        width: calc(250 * var(--u));
+        height: calc(375 * var(--u));
+        overflow: hidden;
+        z-index: 1;
+      }
+      /* 素材带深色底；Figma 成片为亮黄，不用 opacity 压暗，用 lighten 融黑底并提亮 */
+      .m-mascot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        mix-blend-mode: lighten;
+        filter: brightness(1.18) saturate(1.2);
+      }
+
+      .m-card {
+        left: calc(95 * var(--u));
+        top: calc(79 * var(--u));
+        width: calc(64 * var(--u));
+        height: calc(63 * var(--u));
+        filter: blur(calc(1 * var(--u)));
+        opacity: 0.38;
+      }
+      .m-card img { width: 100%; height: 100%; object-fit: cover; }
+
+      .m-coin {
+        left: calc(-2 * var(--u));
+        top: calc(123 * var(--u));
+        width: calc(36 * var(--u));
+        height: calc(37 * var(--u));
+        filter: blur(calc(1 * var(--u)));
+        opacity: 0.38;
+      }
+      .m-coin img { width: 100%; height: 100%; object-fit: cover; }
+
+      /* Logo — 水平居中，18px */
+      .m-logo {
+        left: 50%;
+        top: calc(55 * var(--u));
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: calc(4 * var(--u));
+        z-index: 2;
+      }
+      .m-logo .brand {
+        font-family: Roboto, "Roboto Condensed", sans-serif;
+        font-weight: 500;
+        font-size: calc(18 * var(--u));
+        line-height: calc(18 * var(--u));
+        color: var(--yellow);
+        letter-spacing: 0;
+        white-space: nowrap;
+      }
+      .m-logo .brand .l { text-transform: lowercase; }
+      .m-logo .bolt {
+        font-size: calc(14 * var(--u));
+        line-height: 1;
+      }
+
+      /* 标题 — Figma 绝对坐标：left 14；top 148/184/268/320/386 */
+      .m-head {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .m-head .l1,
+      .m-head .l2,
+      .m-head .l3,
+      .m-head .l4,
+      .m-head .tag {
+        position: absolute;
+        left: calc(14 * var(--u));
+        font-family: "Roboto Condensed", sans-serif;
+        letter-spacing: calc(-2 * var(--u));
+        white-space: nowrap;
+      }
+
+      .m-head .l1 {
+        top: calc(148 * var(--u));
+        font-weight: 500;
+        font-size: calc(38 * var(--u));
+        line-height: calc(40 * var(--u));
+        color: #fff;
+      }
+
+      .m-head .l2 {
+        top: calc(184 * var(--u));
+        font-weight: 900;
+        font-size: calc(84 * var(--u));
+        line-height: calc(88 * var(--u));
+        color: var(--yellow);
+        text-shadow: 0 calc(4 * var(--u)) 0 var(--shadow);
+      }
+
+      .m-head .l3 {
+        top: calc(268 * var(--u));
+        font-weight: 700;
+        font-size: calc(52 * var(--u));
+        line-height: calc(56 * var(--u));
+        color: #fff;
+      }
+
+      .m-head .l4 {
+        top: calc(320 * var(--u));
+        font-weight: 700;
+        font-size: calc(52 * var(--u));
+        line-height: calc(56 * var(--u));
+        color: #fff;
+        letter-spacing: calc(-2 * var(--u));
+      }
+
+      .m-head .tag {
+        top: calc(386 * var(--u));
+        font-weight: 400;
+        font-size: calc(16 * var(--u));
+        line-height: calc(20 * var(--u));
+        letter-spacing: 0;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      /* 社交证明 347×80 @ 14,426 */
+      .m-social {
+        left: calc(14 * var(--u));
+        top: calc(426 * var(--u));
+        width: calc(347 * var(--u));
+        height: calc(80 * var(--u));
+        border-radius: calc(16 * var(--u));
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        padding: 0 calc(30 * var(--u)) 0 calc(30 * var(--u));
+        z-index: 2;
+      }
+
+      .m-social .avatars {
+        display: flex;
+        align-items: center;
+        position: relative;
+        width: calc(108 * var(--u));
+        height: calc(36 * var(--u));
+        flex-shrink: 0;
+      }
+      .m-social .avatars img,
+      .m-social .avatars .more {
+        position: absolute;
+        top: 0;
+        width: calc(36 * var(--u));
+        height: calc(36 * var(--u));
+        border-radius: 50%;
+        border: calc(1.5 * var(--u)) solid rgba(255, 255, 255, 0.15);
+        object-fit: cover;
+      }
+      .m-social .avatars img:nth-child(1) { left: 0; z-index: 4; }
+      .m-social .avatars img:nth-child(2) { left: calc(24 * var(--u)); z-index: 3; }
+      .m-social .avatars img:nth-child(3) { left: calc(48 * var(--u)); z-index: 2; }
+      .m-social .avatars .more {
+        left: calc(72 * var(--u));
+        z-index: 1;
+        background: #1a1a2e;
+        display: grid;
+        place-items: center;
+        font-size: calc(12 * var(--u));
+        font-weight: 400;
+        letter-spacing: calc(-0.44 * var(--u));
+      }
+
+      .m-social .divider {
+        width: 1px;
+        height: calc(41 * var(--u));
+        background: rgba(255, 255, 255, 0.2);
+        margin: 0 calc(18 * var(--u));
+        flex-shrink: 0;
+      }
+
+      .m-social .rating { flex: 1; min-width: 0; }
+      .m-social .stars {
+        display: flex;
+        align-items: center;
+        gap: calc(2 * var(--u));
+      }
+      .m-social .stars img {
+        width: calc(16 * var(--u));
+        height: calc(16 * var(--u));
+      }
+      .m-social .score {
+        margin-left: calc(6 * var(--u));
+        font-size: calc(16 * var(--u));
+        font-weight: 500;
+        letter-spacing: calc(-0.44 * var(--u));
+        line-height: calc(16 * var(--u));
+      }
+      .m-social .rated {
+        margin-top: calc(6 * var(--u));
+        font-size: calc(12 * var(--u));
+        line-height: calc(16 * var(--u));
+        color: rgba(255, 255, 255, 0.6);
+        white-space: nowrap;
+      }
+
+      .m-members {
+        left: 50%;
+        top: calc(516 * var(--u));
+        transform: translateX(-50%);
+        font-size: calc(12 * var(--u));
+        line-height: calc(18 * var(--u));
+        opacity: 0.75;
+        white-space: nowrap;
+        text-align: center;
+        z-index: 2;
+      }
+
+      /* Features 347×100 @ 14,544 */
+      .m-features {
+        left: calc(14 * var(--u));
+        top: calc(544 * var(--u));
+        width: calc(347 * var(--u));
+        height: calc(100 * var(--u));
+        border: calc(0.4 * var(--u)) solid #43456e;
+        border-radius: calc(16 * var(--u));
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        z-index: 2;
+      }
+
+      .m-features .item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: calc(8 * var(--u));
+        position: relative;
+        text-align: center;
+      }
+
+      .m-features .item:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: calc(10 * var(--u));
+        width: 1px;
+        height: calc(80 * var(--u));
+        background: linear-gradient(
+          180deg,
+          transparent,
+          rgba(67, 69, 110, 0.9) 20%,
+          rgba(67, 69, 110, 0.9) 80%,
+          transparent
+        );
+        transform: rotate(10deg);
+        transform-origin: center;
+      }
+
+      .m-features .icon {
+        width: calc(43 * var(--u));
+        height: calc(48 * var(--u));
+        overflow: hidden;
+        position: relative;
+      }
+      .m-features .icon img {
+        position: absolute;
+        height: 100%;
+        max-width: none;
+      }
+      .m-features .icon.ctrl img,
+      .m-features .icon.bolt img {
+        width: 517.23%;
+        left: -28.38%;
+        top: 0;
+      }
+      .m-features .icon.bolt img { left: -206.69%; }
+      .m-features .icon.trophy img {
+        width: 127.22%;
+        height: 97.07%;
+        left: -11.83%;
+        top: 6.25%;
+      }
+
+      .m-features .t {
+        margin-top: calc(3 * var(--u));
+        font-size: calc(14 * var(--u));
+        font-weight: 500;
+        line-height: calc(16 * var(--u));
+        white-space: nowrap;
+      }
+      .m-features .s {
+        font-size: calc(12 * var(--u));
+        line-height: calc(16 * var(--u));
+        color: rgba(255, 255, 255, 0.6);
+        white-space: nowrap;
+      }
+
+      /* CTA */
+      .m-cta {
+        left: calc(12 * var(--u));
+        top: calc(661 * var(--u));
+        width: calc(350 * var(--u));
+        height: calc(60 * var(--u));
+        border-radius: calc(14 * var(--u));
+        background: linear-gradient(90deg, #fb8b07 0%, #f8c302 100%);
+        box-shadow:
+          0 calc(6 * var(--u)) calc(20 * var(--u)) rgba(251, 139, 7, 0.35),
+          inset 0 calc(-2 * var(--u)) calc(0 * var(--u)) rgba(200, 76, 13, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: calc(10 * var(--u));
+        z-index: 2;
+      }
+      .m-cta span {
+        font-family: Inter, sans-serif;
+        font-weight: 800;
+        font-size: calc(18 * var(--u));
+        color: #0a0a06;
+        text-transform: uppercase;
+        transform: skewX(-8deg);
+        white-space: nowrap;
+      }
+      .m-cta .arrow {
+        width: calc(25 * var(--u));
+        height: calc(2 * var(--u));
+        background: #0a0a06;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .m-cta .arrow::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        width: calc(10 * var(--u));
+        height: calc(10 * var(--u));
+        border-right: calc(2 * var(--u)) solid #0a0a06;
+        border-top: calc(2 * var(--u)) solid #0a0a06;
+        transform: translateY(-50%) rotate(45deg);
+      }
+
+      .m-press {
+        left: 50%;
+        top: calc(737 * var(--u));
+        transform: translateX(-50%);
+        text-align: center;
+        z-index: 2;
+      }
+      .m-press .label {
+        font-size: calc(12 * var(--u));
+        line-height: calc(12 * var(--u));
+        color: #707070;
+        text-transform: capitalize;
+      }
+      .m-press .logos {
+        margin-top: calc(8 * var(--u));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: calc(12 * var(--u));
+        font-size: calc(12 * var(--u));
+        color: #707070;
+        text-transform: lowercase;
+      }
+      .m-press .logos i {
+        width: 1px;
+        height: calc(10 * var(--u));
+        background: #707070;
+        display: block;
+      }
+
+      /* ========== Web 画板 1360×812（Figma 6:9206）========== */
+      @media (min-width: 900px) {
+        .stage-m { display: none; }
+
+        .stage-w {
+          --u: calc(100vw / 1360);
+          display: block;
+          width: 100vw;
+          height: calc(812 * var(--u));
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(180deg, #1a093a 0%, #111324 100%);
+        }
+
+        .stage-w .board {
+          position: absolute;
+          left: 50%;
+          top: 0;
+          width: calc(1360 * var(--u));
+          height: calc(812 * var(--u));
+          transform: translateX(-50%);
+        }
+
+        .w-bg {
+          left: 50%;
+          top: calc(-132 * var(--u));
+          width: calc(1389 * var(--u));
+          height: calc(632 * var(--u));
+          transform: translateX(-50%);
+          filter: blur(calc(4 * var(--u)));
+        }
+        .w-bg img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .w-fade {
+          left: 0;
+          top: calc(192 * var(--u));
+          width: calc(1360 * var(--u));
+          height: calc(620 * var(--u));
+          background: linear-gradient(
+            180deg,
+            rgba(10, 8, 31, 0) 0%,
+            #070632 20%,
+            #05051f 100%
+          );
+        }
+
+        .w-mascot {
+          left: calc(659 * var(--u));
+          top: calc(-2 * var(--u));
+          width: calc(344 * var(--u));
+          height: calc(517 * var(--u));
+          overflow: hidden;
+          z-index: 1;
+        }
+        .w-mascot img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center top;
+          mix-blend-mode: lighten;
+          filter: brightness(1.22) saturate(1.22);
+        }
+
+        .w-card {
+          left: calc(544 * var(--u));
+          top: calc(58 * var(--u));
+          width: calc(64 * var(--u));
+          height: calc(63 * var(--u));
+          filter: blur(calc(1 * var(--u)));
+          opacity: 0.38;
+        }
+        .w-card img { width: 100%; height: 100%; object-fit: cover; }
+
+        .w-coin {
+          left: calc(450 * var(--u));
+          top: calc(97 * var(--u));
+          width: calc(36 * var(--u));
+          height: calc(37 * var(--u));
+          filter: blur(calc(1 * var(--u)));
+          opacity: 0.38;
+        }
+        .w-coin img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Header：960 宽居中；Logo 居中；Nav 靠右 */
+        .w-header {
+          left: 50%;
+          top: 0;
+          width: calc(960 * var(--u));
+          height: calc(104 * var(--u));
+          transform: translateX(-50%);
+          z-index: 3;
+        }
+
+        .w-logo {
+          position: absolute;
+          left: 50%;
+          top: calc(42 * var(--u));
+          transform: translateX(-50%);
+          display: flex;
+          align-items: center;
+          gap: calc(6 * var(--u));
+        }
+        .w-logo .brand {
+          font-family: Roboto, "Roboto Condensed", sans-serif;
+          font-weight: 500;
+          font-size: calc(24 * var(--u));
+          line-height: calc(18 * var(--u));
+          color: var(--yellow);
+          white-space: nowrap;
+        }
+        .w-logo .brand .l { text-transform: lowercase; }
+        .w-logo .bolt {
+          font-size: calc(18 * var(--u));
+          line-height: 1;
+        }
+
+        .w-nav {
+          position: absolute;
+          right: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          display: flex;
+          align-items: center;
+          gap: calc(20 * var(--u));
+          color: rgba(255, 255, 255, 0.6);
+        }
+        .w-nav .headset {
+          width: calc(24 * var(--u));
+          height: calc(24 * var(--u));
+        }
+        .w-nav .lang {
+          display: flex;
+          align-items: center;
+          gap: calc(6 * var(--u));
+          font-size: calc(22.9 * var(--u));
+          font-weight: 600;
+          text-transform: uppercase;
+          line-height: 1;
+        }
+        .w-nav .lang .chev {
+          width: calc(10 * var(--u));
+          height: calc(10 * var(--u));
+          border-right: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.6);
+          border-bottom: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.6);
+          transform: rotate(45deg) translateY(calc(-2 * var(--u)));
+        }
+        .w-nav .menu {
+          width: calc(22 * var(--u));
+          height: calc(14 * var(--u));
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+        .w-nav .menu i {
+          display: block;
+          height: calc(2 * var(--u));
+          background: rgba(255, 255, 255, 0.6);
+          border-radius: 1px;
+        }
+
+        /* 标题 — Figma：left 380；top 127/165/252/308/374 */
+        .w-head {
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 2;
+          pointer-events: none;
+        }
+
+        .w-head .l1,
+        .w-head .l2,
+        .w-head .l3,
+        .w-head .l4,
+        .w-head .tag {
+          position: absolute;
+          left: calc(380 * var(--u));
+          font-family: "Roboto Condensed", sans-serif;
+          letter-spacing: calc(-2 * var(--u));
+          white-space: nowrap;
+        }
+
+        .w-head .l1 {
+          top: calc(127 * var(--u));
+          font-weight: 500;
+          font-size: calc(40 * var(--u));
+          line-height: calc(40 * var(--u));
+          color: #fff;
+        }
+
+        .w-head .l2 {
+          top: calc(165 * var(--u));
+          font-weight: 900;
+          font-size: calc(88 * var(--u));
+          line-height: calc(88 * var(--u));
+          color: var(--yellow);
+          text-shadow: 0 calc(4 * var(--u)) 0 var(--shadow);
+        }
+
+        .w-head .l3 {
+          top: calc(252 * var(--u));
+          font-weight: 700;
+          font-size: calc(56 * var(--u));
+          line-height: calc(56 * var(--u));
+          color: #fff;
+        }
+
+        .w-head .l4 {
+          top: calc(308 * var(--u));
+          font-weight: 700;
+          font-size: calc(56 * var(--u));
+          line-height: calc(56 * var(--u));
+          color: #fff;
+        }
+
+        .w-head .tag {
+          top: calc(374 * var(--u));
+          font-weight: 400;
+          font-size: calc(16 * var(--u));
+          line-height: calc(20 * var(--u));
+          letter-spacing: 0;
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Social 679×80 @ 340,426 — 比手机更宽 */
+        .w-social {
+          left: calc(340 * var(--u));
+          top: calc(426 * var(--u));
+          width: calc(679 * var(--u));
+          height: calc(80 * var(--u));
+          border-radius: calc(16 * var(--u));
+          background: rgba(255, 255, 255, 0.05);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          display: flex;
+          align-items: center;
+          padding: 0 calc(74 * var(--u)) 0 calc(74 * var(--u));
+          z-index: 2;
+        }
+
+        .w-social .avatars {
+          display: flex;
+          align-items: center;
+          position: relative;
+          width: calc(168 * var(--u));
+          height: calc(48 * var(--u));
+          flex-shrink: 0;
+        }
+        .w-social .avatars img,
+        .w-social .avatars .more {
+          position: absolute;
+          top: 0;
+          width: calc(48 * var(--u));
+          height: calc(48 * var(--u));
+          border-radius: 50%;
+          border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.15);
+          object-fit: cover;
+        }
+        .w-social .avatars img:nth-child(1) { left: 0; z-index: 4; }
+        .w-social .avatars img:nth-child(2) { left: calc(40 * var(--u)); z-index: 3; }
+        .w-social .avatars img:nth-child(3) { left: calc(80 * var(--u)); z-index: 2; }
+        .w-social .avatars .more {
+          left: calc(120 * var(--u));
+          z-index: 1;
+          background: #1a1a2e;
+          display: grid;
+          place-items: center;
+          font-size: calc(16 * var(--u));
+          letter-spacing: calc(-0.44 * var(--u));
+        }
+
+        .w-social .divider {
+          width: 1px;
+          height: calc(41 * var(--u));
+          background: rgba(255, 255, 255, 0.2);
+          margin: 0 calc(48 * var(--u));
+          flex-shrink: 0;
+        }
+
+        .w-social .rating { flex: 1; }
+        .w-social .stars {
+          display: flex;
+          align-items: center;
+          gap: calc(4 * var(--u));
+        }
+        .w-social .stars img {
+          width: calc(18 * var(--u));
+          height: calc(18 * var(--u));
+        }
+        .w-social .score {
+          margin-left: calc(8 * var(--u));
+          font-size: calc(20 * var(--u));
+          font-weight: 500;
+          letter-spacing: calc(-0.44 * var(--u));
+        }
+        .w-social .rated {
+          margin-top: calc(6 * var(--u));
+          font-size: calc(16 * var(--u));
+          line-height: calc(16 * var(--u));
+          color: rgba(255, 255, 255, 0.6);
+          white-space: nowrap;
+        }
+
+        .w-members {
+          left: 50%;
+          top: calc(516 * var(--u));
+          transform: translateX(-50%);
+          font-size: calc(12 * var(--u));
+          line-height: calc(18 * var(--u));
+          opacity: 0.75;
+          white-space: nowrap;
+          z-index: 2;
+        }
+
+        /* Features 679×100 @ 340,544 */
+        .w-features {
+          left: calc(340 * var(--u));
+          top: calc(544 * var(--u));
+          width: calc(679 * var(--u));
+          height: calc(100 * var(--u));
+          border: calc(0.4 * var(--u)) solid #43456e;
+          border-radius: calc(16 * var(--u));
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          z-index: 2;
+        }
+
+        .w-features .item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding-top: calc(8 * var(--u));
+          position: relative;
+          text-align: center;
+        }
+        .w-features .item:not(:last-child)::after {
+          content: "";
+          position: absolute;
+          right: 0;
+          top: calc(10 * var(--u));
+          width: 1px;
+          height: calc(80 * var(--u));
+          background: linear-gradient(
+            180deg,
+            transparent,
+            rgba(67, 69, 110, 0.9) 20%,
+            rgba(67, 69, 110, 0.9) 80%,
+            transparent
+          );
+          transform: rotate(10deg);
+        }
+
+        .w-features .icon {
+          width: calc(43 * var(--u));
+          height: calc(48 * var(--u));
+          overflow: hidden;
+          position: relative;
+        }
+        .w-features .icon img {
+          position: absolute;
+          height: 100%;
+          max-width: none;
+        }
+        .w-features .icon.ctrl img,
+        .w-features .icon.bolt img {
+          width: 517.23%;
+          left: -28.38%;
+          top: 0;
+        }
+        .w-features .icon.bolt img { left: -206.69%; }
+        .w-features .icon.trophy img {
+          width: 127.22%;
+          height: 97.07%;
+          left: -11.83%;
+          top: 6.25%;
+        }
+        .w-features .t {
+          margin-top: calc(3 * var(--u));
+          font-size: calc(14 * var(--u));
+          font-weight: 500;
+          line-height: calc(16 * var(--u));
+          white-space: nowrap;
+        }
+        .w-features .s {
+          font-size: calc(12 * var(--u));
+          line-height: calc(16 * var(--u));
+          color: rgba(255, 255, 255, 0.6);
+          white-space: nowrap;
+        }
+
+        /* CTA 445×76 居中 @ 457,653 */
+        .w-cta {
+          left: calc(457 * var(--u));
+          top: calc(653 * var(--u));
+          width: calc(445 * var(--u));
+          height: calc(76 * var(--u));
+          border-radius: calc(16 * var(--u));
+          background: linear-gradient(90deg, #fb8b07 0%, #f8c302 100%);
+          box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(251, 139, 7, 0.35);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: calc(12 * var(--u));
+          z-index: 2;
+        }
+        .w-cta span {
+          font-weight: 800;
+          font-size: calc(20 * var(--u));
+          color: #0a0a06;
+          text-transform: uppercase;
+          transform: skewX(-8deg);
+          white-space: nowrap;
+        }
+        .w-cta .arrow {
+          width: calc(28 * var(--u));
+          height: calc(2 * var(--u));
+          background: #0a0a06;
+          position: relative;
+        }
+        .w-cta .arrow::after {
+          content: "";
+          position: absolute;
+          right: 0;
+          top: 50%;
+          width: calc(11 * var(--u));
+          height: calc(11 * var(--u));
+          border-right: calc(2 * var(--u)) solid #0a0a06;
+          border-top: calc(2 * var(--u)) solid #0a0a06;
+          transform: translateY(-50%) rotate(45deg);
+        }
+
+        .w-press {
+          left: 50%;
+          top: calc(737 * var(--u));
+          transform: translateX(-50%);
+          text-align: center;
+          z-index: 2;
+        }
+        .w-press .label {
+          font-size: calc(12 * var(--u));
+          line-height: calc(12 * var(--u));
+          color: #707070;
+          text-transform: capitalize;
+        }
+        .w-press .logos {
+          margin-top: calc(8 * var(--u));
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: calc(18 * var(--u));
+          font-size: calc(12 * var(--u));
+          color: #707070;
+          text-transform: lowercase;
+        }
+        .w-press .logos i {
+          width: 1px;
+          height: calc(10 * var(--u));
+          background: #707070;
+          display: block;
+        }
+      }
+
+      /* 超宽屏：Web 画板不再放大超过 1× */
+      @media (min-width: 1360px) {
+        .stage-w {
+          --u: 1px;
+          height: 812px;
+        }
+        .stage-w .board {
+          width: 1360px;
+          height: 812px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ===== Mobile: Figma 首页 6:9413 ===== -->
+    <section class="stage-m" aria-label="JoyRally mobile home">
+      <div class="board">
+        <div class="abs m-bg"><img src="assets/home/bg-mobile.jpg" alt="" /></div>
+        <div class="abs m-fade"></div>
+        <div class="abs m-mascot"><img src="assets/home/mascot-mobile.png" alt="" /></div>
+        <div class="abs m-card"><img src="assets/home/card-mobile.png" alt="" /></div>
+        <div class="abs m-coin"><img src="assets/home/coin-mobile.png" alt="" /></div>
+
+        <div class="abs m-logo">
+          <span class="brand"><span class="u">J</span><span class="l">oy</span><span class="u">R</span><span class="l">ally</span></span>
+          <span class="bolt" aria-hidden="true">⚡️</span>
+        </div>
+
+        <div class="abs m-head">
+          <div class="l1">WHAT'S YOUR</div>
+          <div class="l2">5-MIN</div>
+          <div class="l3">WORKOUT</div>
+          <div class="l4">PERSONALITY?</div>
+          <div class="tag">Fun. Fast. Seriously effective.</div>
+        </div>
+
+        <div class="abs m-social">
+          <div class="avatars">
+            <img src="assets/home/avatar1.png" alt="" />
+            <img src="assets/home/avatar2.png" alt="" />
+            <img src="assets/home/avatar3.png" alt="" />
+            <span class="more">2M+</span>
+          </div>
+          <div class="divider"></div>
+          <div class="rating">
+            <div class="stars">
+              <img src="assets/home/star.svg" alt="" />
+              <img src="assets/home/star.svg" alt="" />
+              <img src="assets/home/star.svg" alt="" />
+              <img src="assets/home/star.svg" alt="" />
+              <img src="assets/home/star.svg" alt="" />
+              <span class="score">4.8/5</span>
+            </div>
+            <div class="rated">Rated by 122,000+ users</div>
+          </div>
+        </div>
+
+        <p class="abs m-members">2M+ members: Get fit in 5 mins a day, no gym</p>
+
+        <div class="abs m-features">
+          <div class="item">
+            <div class="icon ctrl"><img src="assets/home/feat-sprite.png" alt="" /></div>
+            <div class="t">PLAY GAMES</div>
+            <div class="s">Not workouts</div>
+          </div>
+          <div class="item">
+            <div class="icon bolt"><img src="assets/home/feat-sprite.png" alt="" /></div>
+            <div class="t">GET FIT</div>
+            <div class="s">In just 5 minutes</div>
+          </div>
+          <div class="item">
+            <div class="icon trophy"><img src="assets/home/feat-trophy.png" alt="" /></div>
+            <div class="t">LEVEL UP</div>
+            <div class="s">Every single day</div>
+          </div>
+        </div>
+
+        <button class="abs m-cta" type="button">
+          <span>TAKE THE FREE QUIZ</span>
+          <i class="arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="abs m-press">
+          <div class="label">As featured in</div>
+          <div class="logos">
+            <span>techcrunch</span><i></i><span>forbes</span><i></i><span>wired</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Web: Figma Web-首页 6:9206 ===== -->
+    <section class="stage-w" aria-label="JoyRally web home">
+      <div class="board">
+        <div class="abs w-bg"><img src="assets/home/bg-web.jpg" alt="" /></div>
+        <div class="abs w-fade"></div>
+        <div class="abs w-mascot"><img src="assets/home/mascot-web.png" alt="" /></div>
+        <div class="abs w-card"><img src="assets/home/card-web.png" alt="" /></div>
+        <div class="abs w-coin"><img src="assets/home/coin-web.png" alt="" /></div>
+
+        <header class="abs w-header">
+          <div class="w-logo">
+            <span class="brand"><span class="u">J</span><span class="l">oy</span><span class="u">R</span><span class="l">ally</span></span>
+            <span class="bolt" aria-hidden="true">⚡️</span>
+          </div>
+          <nav class="w-nav" aria-label="Primary">
+            <svg class="headset" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 13a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-1v-7h3M4 13v5a2 2 0 0 0 2 2h1v-7H4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="lang">en <i class="chev"></i></div>
+            <div class="menu" aria-label="Menu"><i></i><i></i><i></i></div>
+          </nav>
+        </header>
+
+        <div class="abs w-head">
+          <div class="l1">WHAT'S YOUR</div>
+          <div class="l2">5-MIN</div>
+          <div class="l3">WORKOUT</div>
+          <div class="l4">PERSONALITY?</div>
+          <div class="tag">Fun. Fast. Seriously effective.</div>
+        </div>
+
+        <div class="abs w-social">
+          <div class="avatars">
+            <img src="assets/home/avatar1.png" alt="" />
+            <img src="assets/home/avatar2.png" alt="" />
+            <img src="assets/home/avatar3.png" alt="" />
+            <span class="more">2M+</span>
+          </div>
+          <div class="divider"></div>
+          <div class="rating">
+            <div class="stars">
+              <img src="assets/home/star.svg" alt="" />
+              <img src="assets/home/star.svg" alt="" />
+              <img src="assets/home/star.svg" alt="" />
+              <img src="assets/home/star.svg" alt="" />
+              <img src="assets/home/star.svg" alt="" />
+              <span class="score">4.8/5</span>
+            </div>
+            <div class="rated">Rated by 122,000+ users</div>
+          </div>
+        </div>
+
+        <p class="abs w-members">2M+ members: Get fit in 5 mins a day, no gym</p>
+
+        <div class="abs w-features">
+          <div class="item">
+            <div class="icon ctrl"><img src="assets/home/feat-sprite.png" alt="" /></div>
+            <div class="t">PLAY GAMES</div>
+            <div class="s">Not workouts</div>
+          </div>
+          <div class="item">
+            <div class="icon bolt"><img src="assets/home/feat-sprite.png" alt="" /></div>
+            <div class="t">GET FIT</div>
+            <div class="s">In just 5 minutes</div>
+          </div>
+          <div class="item">
+            <div class="icon trophy"><img src="assets/home/feat-trophy.png" alt="" /></div>
+            <div class="t">LEVEL UP</div>
+            <div class="s">Every single day</div>
+          </div>
+        </div>
+
+        <button class="abs w-cta" type="button">
+          <span>TAKE THE FREE QUIZ</span>
+          <i class="arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="abs w-press">
+          <div class="label">As featured in</div>
+          <div class="logos">
+            <span>techcrunch</span><i></i><span>forbes</span><i></i><span>wired</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
